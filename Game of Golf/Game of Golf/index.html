@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="forest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Game of Golf - a mini golf game with 100 holes, daily challenge, leaderboard and badges.">
+<title>Game of Golf</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23f4f4ee' stroke='%23333' stroke-width='5'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="head">
+  <div class="inner">
+    <h1 class="logo"><img src="assets/logo.png" alt="Game of Golf"></h1>
+    <div class="head-right">
+      <div class="best"><span class="ic" data-ic="trophy"></span><span class="best-txt">High score</span><b id="hHi">0</b></div>
+      <button class="help-btn" id="bHelp" aria-label="How to play"><span class="ic" data-ic="help"></span><span class="help-txt">How to play</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="toolbar">
+    <div class="group">
+      <span class="lbl">Difficulty</span>
+      <div class="seg" role="group" aria-label="Difficulty">
+        <button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="lbl">Course</span>
+      <div class="seg" role="group" aria-label="Course theme">
+        <button data-t="forest">Forest</button><button data-t="desert">Desert</button><button data-t="snow">Snow</button><button data-t="night">Night</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- score board -->
+  <div class="hud">
+    <div class="cell wide">
+      <span class="lab"><span class="ic" data-ic="flag"></span>Hole</span>
+      <b id="hHole"></b>
+      <small id="hSub"></small>
+    </div>
+    <div class="cell">
+      <span class="lab"><span class="ic" data-ic="target"></span>Shots</span>
+      <b id="hStr">0</b>
+    </div>
+    <div class="cell">
+      <span class="lab"><span class="ic" data-ic="star"></span>Score</span>
+      <b id="hScore">0</b>
+    </div>
+    <div class="cell" id="cTime">
+      <span class="lab"><span class="ic" data-ic="clock"></span>Time</span>
+      <b id="hTime">0s</b>
+      <div class="timebar"><i id="timeFill"></i></div>
+    </div>
+    <div class="cell">
+      <span class="lab"><span class="ic" data-ic="heart"></span>Lives</span>
+      <b id="hLives" class="lives"></b>
+    </div>
+  </div>
+
+  <!-- game area -->
+  <div class="stage"><canvas id="c"></canvas><div class="toast" id="toast"></div></div>
+
+  <div class="bar">
+    <button id="bRe"><span class="ic" data-ic="restart"></span>Restart</button>
+    <button class="alt" id="bHole"><span class="ic" data-ic="undo"></span>Retry hole</button>
+    <button class="alt" id="bLv"><span class="ic" data-ic="grid"></span>Levels</button>
+    <button class="alt" id="bDaily"><span class="ic" data-ic="calendar"></span>Daily challenge</button>
+    <span class="gap"></span>
+    <button class="alt small" id="bLb"><span class="ic" data-ic="bars"></span>Leaderboard</button>
+    <button class="alt small" id="bAch"><span class="ic" data-ic="award"></span>Badges</button>
+    <button class="alt small" id="bSn"><span class="ic" id="sndIc" data-ic="volume"></span><span id="sndTxt">Sound on</span></button>
+    <button class="alt small danger" id="bReset"><span class="ic" data-ic="trash"></span>Reset</button>
+  </div>
+
+  <footer>&copy; 2026 Vedant Kalanki. All rights reserved.</footer>
+</main>
+
+<div class="badge-pop" id="ach"></div>
+
+<!-- start screen -->
+<div class="ov on" id="ovStart"><div class="modal wide">
+  <img class="start-logo" src="assets/logo.png" alt="Game of Golf">
+  <p class="lead">Pull back, let go and sink the ball. A round is nine holes and you have three lives.</p>
+  <label class="field">
+    <span class="lbl">Player name</span>
+    <input id="pName" class="name" type="text" maxlength="12" placeholder="Enter your name" autocomplete="off">
+  </label>
+  <div class="field">
+    <span class="lbl">Difficulty</span>
+    <div class="seg center" role="group" aria-label="Difficulty">
+      <button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button>
+    </div>
+    <p class="small-note" id="dDesc"></p>
+  </div>
+  <ol class="quick">
+    <li><span>1</span>Drag back from the ball</li>
+    <li><span>2</span>Longer drag = more power</li>
+    <li><span>3</span>Let go to shoot</li>
+  </ol>
+  <div class="row">
+    <button class="big" id="bStart"><span class="ic" data-ic="play"></span>Start game</button>
+    <button class="big alt" id="bDailyStart"><span class="ic" data-ic="calendar"></span>Daily challenge</button>
+  </div>
+  <p class="small-note" id="dInfo"></p>
+  <div class="row">
+    <button class="alt small" id="bLbStart"><span class="ic" data-ic="bars"></span>Leaderboard</button>
+    <button class="alt small" id="bAchStart"><span class="ic" data-ic="award"></span>Badges</button>
+    <button class="alt small" id="bHelpStart"><span class="ic" data-ic="help"></span>How to play</button>
+  </div>
+</div></div>
+
+<!-- level select -->
+<div class="ov" id="ovMenu"><div class="modal">
+  <h2>Select hole</h2>
+  <p class="small-note">Finish a hole to unlock the next one.</p>
+  <div class="grid" id="grid"></div>
+  <button class="alt" data-close>Close</button>
+</div></div>
+
+<!-- hole result -->
+<div class="ov" id="ovRes"><div class="modal">
+  <p class="eyebrow" id="rSub"></p>
+  <h2 id="rT"></h2>
+  <div class="stars" id="rS"></div>
+  <div class="breakdown" id="rB"></div>
+  <p id="rP"></p>
+  <div class="row">
+    <button class="alt" id="bRetry"><span class="ic" data-ic="undo"></span>Retry</button>
+    <button id="bNext">Next hole</button>
+  </div>
+</div></div>
+
+<!-- round result -->
+<div class="ov" id="ovEnd"><div class="modal wide">
+  <div class="big-icon" id="eI"></div>
+  <h2 id="eT"></h2><p class="lead" id="eM"></p>
+  <div class="stats" id="eS"></div>
+  <div class="row">
+    <button class="big" id="bAgain"><span class="ic" data-ic="restart"></span>Play again</button>
+    <button class="alt" id="bEndLb"><span class="ic" data-ic="bars"></span>Leaderboard</button>
+  </div>
+</div></div>
+
+<!-- leaderboard -->
+<div class="ov" id="ovLb"><div class="modal wide">
+  <h2>Leaderboard</h2>
+  <div class="seg center" id="lbTabs"><button data-lb="round">Rounds</button><button data-lb="daily">Daily</button></div>
+  <table class="lb">
+    <thead><tr><th>#</th><th>Name</th><th>Score</th><th id="lbInfo">Mode</th><th>Date</th></tr></thead>
+    <tbody id="lbBody"></tbody>
+  </table>
+  <p class="small-note" id="lbEmpty"></p>
+  <button class="alt" data-close>Close</button>
+</div></div>
+
+<!-- badges -->
+<div class="ov" id="ovAch"><div class="modal wide">
+  <h2>Badges</h2>
+  <p class="small-note" id="achCount"></p>
+  <div class="ach-grid" id="achGrid"></div>
+  <button class="alt" data-close>Close</button>
+</div></div>
+
+<!-- help -->
+<div class="ov" id="ovHelp"><div class="modal help">
+  <div class="how" id="helpBody">
+    <h2 class="sec-title">How to play</h2>
+
+    <div class="goal">
+      <span class="ic" data-ic="flag"></span>
+      <p><b>Your goal:</b> sink the ball in as few shots as you can. Finish <b>9 holes</b> to win a round. Every hole has a countdown and a shot limit.</p>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <div class="demo demo1"><span class="d-pull"></span><span class="d-ball"></span><span class="d-hole"></span></div>
+        <h3><span class="num">1</span>Aim</h3>
+        <p>Press and hold on the course, then drag <b>away</b> from the hole. The ball will shoot the opposite way, like a slingshot.</p>
+      </article>
+      <article class="step">
+        <div class="demo demo2"><span class="d-track"><i class="d-power"></i></span></div>
+        <h3><span class="num">2</span>Set the power</h3>
+        <p>The further you drag, the harder the hit. The power bar at the bottom of the course goes from green to red.</p>
+      </article>
+      <article class="step">
+        <div class="demo demo3"><span class="d-roll"></span><span class="d-hole"></span></div>
+        <h3><span class="num">3</span>Let go</h3>
+        <p>Release to hit the ball. If it is moving too fast it will roll over the hole, so use a softer shot near the cup.</p>
+      </article>
+    </div>
+
+    <div class="info-grid">
+      <div class="info">
+        <h3>Course hazards</h3>
+        <ul class="legend">
+          <li><i class="sw sw-water"></i><span><b>Water</b> Adds 1 shot and puts the ball back where you last hit from.</span></li>
+          <li><i class="sw sw-sand"></i><span><b>Sand</b> Slows the ball down. Hit a bit harder to get through.</span></li>
+          <li><i class="sw sw-bump"></i><span><b>Bumper</b> Round and red. Bounces the ball away faster.</span></li>
+          <li><i class="sw sw-portal"></i><span><b>Portal</b> Go in one, come out of the other.</span></li>
+          <li><i class="sw sw-mill"></i><span><b>Windmill</b> A spinning blade. Time your shot to slip past.</span></li>
+          <li><i class="sw sw-wall"></i><span><b>Walls</b> Solid and bouncy. Some of them slide up and down.</span></li>
+        </ul>
+      </div>
+
+      <div class="info">
+        <h3>Scoring</h3>
+        <ul class="score-list">
+          <li><span>Finish a hole</span><b>+100</b></li>
+          <li><span>Each shot under par</span><b>+50</b></li>
+          <li><span>Each shot over par</span><b>-50</b></li>
+          <li><span>Each second left on the clock</span><b>+2</b></li>
+          <li><span>Hole in one bonus</span><b>+200</b></li>
+        </ul>
+        <p class="note">Stars: three for par or better, two for one over, one for the rest.</p>
+      </div>
+
+      <div class="info">
+        <h3>Lives and limits</h3>
+        <p>You start a round with <b>3 lives</b> (the hearts at the top). You lose one when the clock reaches zero or you use up all your shots on a hole. Lose all three and it is <b>Game Over</b>.</p>
+        <p class="note">Retry hole restarts the current hole for free. Shot limit is par + 5 on Easy, +4 on Medium, +3 on Hard.</p>
+      </div>
+
+      <div class="info">
+        <h3>Extras and controls</h3>
+        <ul class="plain">
+          <li><b>Daily challenge:</b> one new hole each day, the same for everyone.</li>
+          <li><b>Leaderboard and badges</b> save your best results on this device.</li>
+          <li><b>R</b> retries the hole, <b>Esc</b> closes a window.</li>
+          <li>Works with mouse, trackpad or touch screen.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <button data-close>Got it</button>
+</div></div>
+
+<script src="script.js" defer></script>
+</body>
+</html>
